@@ -18,8 +18,7 @@ final class Var implements Term {
   }
   
   Term subst(int i, Term s) {
-         if(index == i) return s;
-    else if(index >  i) return new Var(index - 1);
+    if(index == i) return s;
     
     return this;
   }
@@ -29,7 +28,7 @@ final class Var implements Term {
   }
   
   String toString() {
-    return "VAR(" + index + ")";
+    return "" + index;
   }
 }
 
@@ -45,11 +44,11 @@ final class Abstr implements Term {
   }
   
   Term subst(int i, Term s) {
-    return new Abstr(body.subst(i + 1, body.shift(0, 1)));
+    return new Abstr(body.subst(i + 1, s.shift(0, 1)));
   }
   
   Term beta(Term arg) {
-    return body.subst(0, arg);
+    return body.subst(0, arg.shift(0, 1)).shift(0, -1);
   }
   
   Term step() {
@@ -61,7 +60,7 @@ final class Abstr implements Term {
   }
   
   String toString() {
-    return "ABSTR(" + body + ")";
+    return "" + LAMBDA + body;
   }
 }
 
@@ -90,12 +89,33 @@ final class Appl implements Term {
     
     Term term2Step = term2.step();
     
-    if(term2Step != null) return new Appl(term1Step, term2Step);
+    if(term2Step != null) return new Appl(term1, term2Step);
     
     return null;
   }
   
   String toString() {
-    return "APPL(" + term1 + ", " + term2 + ")";
+    return "`" + term1 + " " + term2;
   }
+}
+
+
+Term reduce(Term term) {
+  println("IN:   " + term);
+  while(true) {
+    Term step = term.step();
+    
+    if(step == null) {
+      println("OUT:  " + term);
+      return term;
+    }
+    
+    term = step;
+    
+    println("STEP: " + term);
+  }
+}
+
+Term apply(Term term1, Term term2) {
+  return reduce(new Appl(term1, term2));
 }

@@ -99,20 +99,15 @@ final class Appl implements Term {
   }
 }
 
-
 Term reduce(Term term) {
-  println("IN:   " + term);
   while(true) {
     Term step = term.step();
     
-    if(step == null) {
-      println("OUT:  " + term);
-      return term;
-    }
+    if(step == null) return term;
+    
+    println(term + " --> " + step);
     
     term = step;
-    
-    println("STEP: " + term);
   }
 }
 

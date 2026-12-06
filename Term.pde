@@ -99,6 +99,8 @@ final class Appl implements Term {
   }
 }
 
+
+
 Term reduce(Term term) {
   while(true) {
     Term step = term.step();
@@ -122,6 +124,20 @@ Term[] reduceTrace(Term term) {
   }
 }
 
+
+
+Appl appl(Term term1, Term term2) {
+  return new Appl(term1, term2);
+}
+
 Term apply(Term term1, Term term2) {
-  return reduce(new Appl(term1, term2));
+  return reduce(appl(term1, term2));
+}
+
+Abstr abstr(Term body) {
+  return new Abstr(body);
+}
+
+Var var(int index) {
+  return new Var(index);
 }

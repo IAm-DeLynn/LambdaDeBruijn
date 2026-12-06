@@ -3,7 +3,7 @@ Term parse(String s) {
   Parser p = new Parser(s);
   
   Term output = p.parse();
-  println(p.output);
+  println(p.status);
   
   return output;
 }
@@ -12,14 +12,16 @@ class Parser {
   private final Character EOF = null;
   
   private String input;
-  String output = "Ok!";
+  String status;
   private int pos = 0;
   
   Parser(String _input) {
     input = _input;
+    output("Ok!");
   }
   
   Parser() {
+    output("Ok!");
   }
   
   boolean isEOF() {
@@ -49,17 +51,21 @@ class Parser {
       
       return true;
     } else {
-      error("PARSER ERR: Unxpected char '" + current() + ", expected '" + c + "'!", pos);
+      error("Unxpected char '" + current() + ", expected '" + c + "'!", pos);
       return false;
     }
   }
   
+  void output(String msg) {
+    status = msg;
+  }
+  
   void error(String msg) {
-    output = "PARSER ERROR: " + msg;
+    status = "PARSER ERROR: " + msg;
   }
   
   void error(String msg, int pos) {
-    output = "PARSER ERROR AT POS " + pos + ": " + msg;
+    status = "PARSER ERROR AT POS " + pos + ": " + msg;
   }
   
   void skipWS() {
@@ -78,7 +84,7 @@ class Parser {
   
   Term parse(String _input) {
     input = _input;
-    output = "Ok!";
+    output("Ok!");
     pos = 0;
     
     return parse();
@@ -88,7 +94,7 @@ class Parser {
     skipWS();
     
     if(isEOF()) {
-      error("PARSER ERR: Unexpected EOF!", pos);
+      error("Unexpected EOF!", pos);
       return null;
     }
     

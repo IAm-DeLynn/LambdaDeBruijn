@@ -3,9 +3,23 @@ Term parse(String s) {
   Parser p = new Parser(s);
   
   Term output = p.parse();
-  println(p.status);
+  
+  if(output == null) System.err.println(p.status);
   
   return output;
+}
+
+Term exec(String s) {
+  Parser p = new Parser(s);
+  
+  Term output = p.parse();
+  
+  if(output == null) {
+    System.err.println(p.status);
+    return null;
+  }
+  
+  return reduce(output);
 }
 
 class Parser {

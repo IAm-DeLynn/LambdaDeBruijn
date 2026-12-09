@@ -1,7 +1,10 @@
 
+import java.util.Objects;
+
 interface Term {
   Term shift(int threshold, int amt);
   Term subst(int t, Term s);
+  boolean isRedex();
   Term step();
 }
 
@@ -23,8 +26,23 @@ final class Var implements Term {
     return this;
   }
   
+  boolean isRedex() {
+    return true;
+  }
+  
   Term step() {
-    return null;
+    return this;
+  }
+  
+  int hashCode() {
+    return Objects.hashCode(index);
+  }
+  
+  boolean equals(Object o) {
+    if(o == this) return true;
+    if(!(o instanceof Var)) return false;
+    
+    return index == ((Var)o).index;
   }
   
   String toString() {
@@ -51,12 +69,25 @@ final class Abstr implements Term {
     return body.subst(0, arg.shift(0, 1)).shift(0, -1);
   }
   
+  boolean isRedex() {
+    if(body.isRedex()) return true;
+                  else return false;
+  }
+  
   Term step() {
-    Term bodyStep = body.step();
+    if(!body.isRedex()) return new Abstr(body.step());
+                  else return this;
+  }
+  
+  int hashCode() {
+    return Objects.hashCode(body);
+  }
+  
+  boolean equals(Object o) {
+    if(o == this) return true;
+    if(!(o instanceof Abstr)) return false;
     
-    if(bodyStep != null) return new Abstr(bodyStep);
-    
-    return null;
+    return Objects.equals(body, ((Abstr)o).body);
   }
   
   String toString() {
@@ -80,19 +111,30 @@ final class Appl implements Term {
     return new Appl(term1.subst(i, s), term2.subst(i, s));
   }
   
+  boolean isRedex() {
+    return term1.isRedex() && term2.isRedex();
+  }
+  
   Term step() {
     if(term1 instanceof Abstr) return ((Abstr)term1).beta(term2);
     
-    Term term1Step = term1.step();
+    if(!term1.isRedex()) return new Appl(term1.step(), term2);
+    if(!term2.isRedex()) return new Appl(term1, term2.step());
     
-    if(term1Step != null) return new Appl(term1Step, term2);
-    
-    Term term2Step = term2.step();
-    
-    if(term2Step != null) return new Appl(term1, term2Step);
-    
-    return null;
+    return this;
   }
+  
+  int hashCode() {
+    return Objects.hash(term1, term2);
+  }
+  
+  boolean equals(Object o) {
+    if(o == this) return true;
+    if(!(o instanceof Appl)) return false;
+    
+    return Objects.equals(term1, ((Appl)o).term1) && Objects.equals(term2, ((Appl)o).term2);
+  }
+  
   
   String toString() {
     return "`" + term1 + " " + term2;
@@ -102,26 +144,19 @@ final class Appl implements Term {
 
 
 Term reduce(Term term) {
-  while(true) {
-    Term step = term.step();
-    
-    if(step == null) return term;
-    
-    term = step;
-  }
+  while(!term.isRedex()) term = term.step();
+  
+  return term;
 }
 
 Term[] reduceTrace(Term term) {
   Term[] output = {term};
   
-  while(true) {
-    Term step = term.step();
-    
-    if(step == null) return output;
-    
-    output = (Term[])append(output, step);
-    term = step;
+  while(!output[output.length - 1].isRedex()) {
+    output = (Term[])append(output, output[output.length - 1].step());
   }
+  
+  return output;
 }
 
 

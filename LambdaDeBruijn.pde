@@ -23,6 +23,8 @@ void setup() {
   
   textAlign(LEFT, TOP);
   textFont(font);
+  
+  printArray(reduce(appl(S, K)));
 }
 
 void draw() {

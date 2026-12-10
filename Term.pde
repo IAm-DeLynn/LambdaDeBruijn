@@ -4,7 +4,7 @@ import java.util.Objects;
 interface Term {
   Term shift(int threshold, int amt);
   Term subst(int t, Term s);
-  boolean isRedex();
+  boolean isReducable();
   Term step();
 }
 
@@ -26,8 +26,8 @@ final class Var implements Term {
     return this;
   }
   
-  boolean isRedex() {
-    return true;
+  boolean isReducable() {
+    return false;
   }
   
   Term step() {
@@ -69,14 +69,14 @@ final class Abstr implements Term {
     return body.subst(0, arg.shift(0, 1)).shift(0, -1);
   }
   
-  boolean isRedex() {
-    if(body.isRedex()) return true;
-                  else return false;
+  boolean isReducable() {
+    if(body.isReducable()) return true;
+                      else return false;
   }
   
   Term step() {
-    if(!body.isRedex()) return new Abstr(body.step());
-                  else return this;
+    if(body.isReducable()) return new Abstr(body.step());
+                      else return this;
   }
   
   int hashCode() {
@@ -111,15 +111,15 @@ final class Appl implements Term {
     return new Appl(term1.subst(i, s), term2.subst(i, s));
   }
   
-  boolean isRedex() {
-    return term1.isRedex() && term2.isRedex();
+  boolean isReducable() {
+    return term1 instanceof Abstr || term1.isReducable() || term2.isReducable();
   }
   
   Term step() {
     if(term1 instanceof Abstr) return ((Abstr)term1).beta(term2);
     
-    if(!term1.isRedex()) return new Appl(term1.step(), term2);
-    if(!term2.isRedex()) return new Appl(term1, term2.step());
+    if(term1.isReducable()) return new Appl(term1.step(), term2);
+    if(term2.isReducable()) return new Appl(term1, term2.step());
     
     return this;
   }
@@ -144,7 +144,7 @@ final class Appl implements Term {
 
 
 Term reduce(Term term) {
-  while(!term.isRedex()) term = term.step();
+  while(term.isReducable()) term = term.step();
   
   return term;
 }
@@ -152,7 +152,7 @@ Term reduce(Term term) {
 Term[] reduceTrace(Term term) {
   Term[] output = {term};
   
-  while(!output[output.length - 1].isRedex()) {
+  while(output[output.length - 1].isReducable()) {
     output = (Term[])append(output, output[output.length - 1].step());
   }
   

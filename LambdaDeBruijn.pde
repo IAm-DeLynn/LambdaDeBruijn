@@ -48,20 +48,16 @@ void input(String s) {
   }
   
   Term[] trace = reduceTrace(term);
-  Term redex = trace[trace.length - 1];
   
-  boolean isFirst = true;
-  
-  for(Term t : trace) {
-    if(isFirst) {
-      isFirst = false;
-      continue;
+  if(trace.length == 1) {
+    printOutput(" --> " + trace[0]);
+  } else {
+    for(int i = 1; i < trace.length; i++) {
+      printOutput(" --> " + trace[i]);
     }
-    
-    printOutput(" --> " + t);
   }
   
-  cp5.get(Textfield.class, "input").setText(redex.toString());
+  cp5.get(Textfield.class, "input").setText(trace[trace.length - 1].toString());
 }
 
 void addLambda() {

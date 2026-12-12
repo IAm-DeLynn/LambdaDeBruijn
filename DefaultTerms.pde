@@ -21,7 +21,7 @@ Term X     = abstr(appl(appl(appl(var(0), K), S), K));
 
 // Aliases
 Term APPL  = A;
-Term COMP  = C;
+Term COMP  = B;
 Term FIX   = Y;
 Term ID    = I;
 Term SELF  = M;

@@ -165,6 +165,19 @@ Appl appl(Term term1, Term term2) {
   return new Appl(term1, term2);
 }
 
+Term appl(Term... terms) {
+  if(terms.length == 0) return null;
+  if(terms.length == 1) return terms[0];
+  
+  Term output = terms[0];
+  
+  for(int i = 1; i < terms.length; i++) {
+    output = appl(output, terms[i]);
+  }
+  
+  return output;
+}
+
 Term apply(Term term1, Term term2) {
   return reduce(appl(term1, term2));
 }

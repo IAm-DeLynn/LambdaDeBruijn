@@ -2,20 +2,53 @@
 // Combinators
 // Based on: https://esolangs.org/wiki/Combinatory_logic#Table_of_combinators
 
-Term A     = parse("λλ `1 0");
-Term B     = parse("λλλ `2 `1 0");
-Term C     = parse("λλλ `1 0");
-Term I     = parse("λ0");
-Term K     = parse("λλ1");
-Term K2    = parse("λλ0");
-Term M     = parse("λ`0 0");
-Term T     = parse("λλ `0 1");
-Term S     = parse("λλλ ``2 0 `1 0");
-Term W     = parse("λλ ``1 0 0");
-Term X     = parse("λ ```0 λλ1 λλλ ``2 0 `1 0 λλ1");
-Term Y     = parse("λ `λ `1 `0 0 λ `1 `0 0");
-Term iota  = parse("λ ``0 λλλ ``2 0 `1 0 λλ1");
+// Classic Combinators
+Term B     = abstr(abstr(abstr(appl(var(2), appl(var(1), var(0))))));
+Term C     = abstr(abstr(abstr(appl(appl(var(2), var(0)), var(1)))));
+Term I     = abstr(var(0));
+Term K     = abstr(abstr(var(1)));
+Term K2    = abstr(abstr(var(0)));
+Term M     = abstr(appl(var(0), var(0)));
+Term T     = abstr(abstr(appl(var(0), var(1))));
+Term S     = abstr(abstr(abstr(appl(appl(var(2), var(0)), appl(var(1), var(0))))));
+Term W     = abstr(abstr(appl(appl(var(1), var(0)), var(0))));
+Term Y     = abstr(appl(abstr(appl(var(1), appl(var(0), var(0)))), abstr(appl(var(1), appl(var(0), var(0))))));
+Term iota  = abstr(appl(appl(var(0), S), K));
 
-// Others
+// Other Combinators
+Term A     = abstr(abstr(appl(var(1), var(0))));
+Term X     = abstr(appl(appl(appl(var(0), K), S), K));
 
-Term OMEGA = parse("`λ `0 0 λ `0 0");
+// Aliases
+Term APPL  = A;
+Term COMP  = C;
+Term FIX   = Y;
+Term ID    = I;
+Term SELF  = M;
+
+// Church calculus
+// Based on https://en.wikipedia.org/wiki/Church_encoding
+
+// Logic
+Term TRUE  = abstr(abstr(var(1))); 
+Term FALSE = abstr(abstr(var(0)));
+Term IF    = abstr(abstr(abstr(appl(appl(var(2), var(1)), var(0)))));
+Term NOT   = abstr(abstr(abstr(appl(appl(var(2), var(0)), var(1)))));
+Term AND   = abstr(abstr(appl(appl(var(1), var(0)), var(1))));
+Term OR    = abstr(abstr(appl(appl(var(1), var(1)), var(0))));
+Term IMPL  = abstr(abstr(appl(appl(OR, appl(NOT, var(1))), var(0))));
+
+// Arithmetic
+Term ZERO  = abstr(abstr(var(0)));
+Term ONE   = abstr(abstr(appl(var(1), var(0))));
+Term TWO   = abstr(abstr(appl(var(1), appl(var(1), var(0)))));
+Term SUCC  = abstr(abstr(abstr(appl(var(1), appl(var(2), var(1), var(0))))));
+Term ADD   = abstr(abstr(abstr(abstr(appl(var(3), var(1), appl(var(2), var(1), var(0)))))));
+Term MULT  = abstr(abstr(abstr(abstr(appl(var(3), appl(var(2), var(1)), var(0))))));
+Term POW   = abstr(abstr(appl(var(0), var(1))));
+Term PRED  = abstr(abstr(abstr(appl(var(2), abstr(abstr(appl(var(0), appl(var(1), var(3))))), abstr(var(1)), I))));
+Term SUB   = abstr(abstr(appl(var(0), PRED, var(1))));
+
+// Other Terms
+
+Term OMEGA = appl(abstr(appl(var(0), var(0))), abstr(appl(var(0), var(0))));

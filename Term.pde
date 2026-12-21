@@ -165,14 +165,11 @@ Appl appl(Term term1, Term term2) {
   return new Appl(term1, term2);
 }
 
-Term appl(Term... terms) {
-  if(terms.length == 0) return null;
-  if(terms.length == 1) return terms[0];
+Term appl(Term func, Term arg, Term... args) {
+  Term output = appl(func, arg);
   
-  Term output = terms[0];
-  
-  for(int i = 1; i < terms.length; i++) {
-    output = appl(output, terms[i]);
+  for(Term a : args) {
+    output = appl(output, a);
   }
   
   return output;

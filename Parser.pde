@@ -87,13 +87,19 @@ class Parser {
   }
   
   Term parse() {
-    Term term = parseTerm();
-    skipWS();
-    
-    if(isEOF()) return term;
-    
-    error("Unparsable rest of the input is remained!", pos);
-    return null;
+    try {
+      Term term = parseTerm();
+      skipWS();
+      
+      if(isEOF()) return term;
+      
+      error("Unparsable rest of the input is remained!", pos);
+      
+      return null;
+    } catch(Exception e) {
+      error(e.toString());
+      return null;
+    }
   }
   
   Term parse(String _input) {
